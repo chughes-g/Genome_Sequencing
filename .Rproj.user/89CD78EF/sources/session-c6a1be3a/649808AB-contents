@@ -1,0 +1,6 @@
+LCS<- function(string1, string2, v, w){
+  for (i in 1 to v){
+    s <- matrix(0, nrow = v + 1, ncol = w + 1)
+    
+  }
+}

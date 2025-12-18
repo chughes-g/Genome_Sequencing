@@ -1,0 +1,93 @@
+parse_input <- function(input_string) {
+  # Split on newlines
+  parts <- strsplit(input_string, "\n")[[1]]
+  
+  # Get n and m
+  dims <- as.integer(strsplit(parts[1], " ")[[1]])
+  n <- dims[1]
+  m <- dims[2]
+  
+  # Find position of the "-" line
+  dash_line <- which(parts == "-")
+  
+  # Extract Down and Right matrix linesca
+  down_lines <- parts[2:(dash_line - 1)]
+  right_lines <- parts[(dash_line + 1):length(parts)]
+  
+  # Parse Down matrix
+  Down <- do.call(rbind, lapply(down_lines, function(line) as.integer(strsplit(line, " ")[[1]])))
+  
+  # Parse Right matrix
+  Right <- do.call(rbind, lapply(right_lines, function(line) as.integer(strsplit(line, " ")[[1]])))
+  
+  return(list(n = n, m = m, Down = Down, Right = Right))
+}
+
+# Manhattan Tourist Function
+manhattan_tourist <- function(n, m, Down, Right) {
+  s <- matrix(0, nrow = n + 1, ncol = m + 1)
+  
+  for (i in 1:n) {
+    s[i + 1, 1] <- s[i, 1] + Down[i, 1]
+  }
+  for (j in 1:m) {
+    s[1, j + 1] <- s[1, j] + Right[1, j]
+  }
+  for (i in 2:(n + 1)) {
+    for (j in 2:(m + 1)) {
+      s[i, j] <- max(
+        s[i - 1, j] + Down[i - 1, j],
+        s[i, j - 1] + Right[i, j - 1]
+      )
+    }
+  }
+  
+  return(s[n + 1, m + 1])
+}
+
+# --- Test it on sample input ---
+
+input_text <- "17 10
+1 3 0 4 1 1 4 4 4 2 3
+1 0 0 3 0 0 2 1 4 1 2
+2 3 2 3 1 0 2 4 1 3 4
+2 0 3 1 1 2 1 1 0 4 2
+2 1 4 0 4 2 4 0 1 3 3
+1 0 4 1 1 4 4 2 3 1 0
+3 4 3 2 3 2 4 2 4 3 4
+1 1 2 3 0 4 3 1 1 0 0
+2 3 0 0 1 3 4 3 2 0 4
+3 1 4 4 0 0 1 4 1 4 3
+3 2 2 2 3 1 3 1 1 4 1
+0 2 1 1 4 4 3 3 2 4 0
+2 4 4 0 1 3 3 2 4 1 1
+1 4 0 4 1 3 2 2 4 2 3
+0 4 3 0 1 4 3 0 0 4 0
+3 0 2 1 4 0 4 3 3 4 4
+0 4 1 3 4 3 0 0 4 1 2
+-
+4 0 3 1 1 2 1 2 4 3
+1 2 2 0 3 3 2 3 3 1
+1 0 2 3 3 0 2 0 0 4
+1 4 1 3 3 3 1 4 0 0
+2 0 3 0 0 3 1 0 4 2
+0 3 0 1 3 0 0 4 3 4
+1 3 1 4 4 4 0 2 0 2
+1 3 0 4 4 4 4 2 0 3
+3 1 0 1 2 4 1 3 2 1
+1 0 2 4 3 0 4 0 3 1
+4 1 1 1 4 1 3 4 4 3
+4 4 0 1 1 0 4 4 4 3
+4 0 4 3 2 1 3 0 0 0
+0 4 1 2 2 0 0 0 1 0
+4 3 1 3 2 2 4 2 1 2
+2 2 3 4 3 3 1 2 1 4
+2 0 3 1 2 2 4 2 1 1
+3 4 1 4 4 1 3 2 0 2
+"
+
+parsed <- parse_input(input_text)
+
+# Compute the longest path
+result <- manhattan_tourist(parsed$n, parsed$m, parsed$Down, parsed$Right)
+print(result) 
